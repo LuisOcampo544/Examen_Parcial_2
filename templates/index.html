@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA - Comparador de algoritmos de búsqueda</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-soft: #475569;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+            --radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(16px);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: var(--text);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .field {
+            flex: 1 1 200px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        label {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        select {
+            padding: 0.8rem 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: white;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 14px;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.9rem 2rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -4px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+        }
+
+        .icon {
+            font-size: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .path-box {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            word-break: break-word;
+            line-height: 1.5;
+        }
+
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            color: var(--text-soft);
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: #e2e8f0;
+            padding: 0.3rem 0.7rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.1rem;
+            color: var(--text-soft);
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 3px solid #cbd5e1;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <span>🧠</span> Comparador de rutas
+        </h1>
+
+        <div class="input-group">
+            <div class="field">
+                <label for="origen">📍 Ciudad origen</label>
+                <select id="origen"></select>
+            </div>
+            <div class="field">
+                <label for="destino">🏁 Ciudad destino</label>
+                <select id="destino"></select>
+            </div>
+        </div>
+
+        <button onclick="calcular()">
+            <span>🔍 Calcular rutas</span>
+        </button>
+
+        <div id="resultados" class="results-grid">
+            <!-- Las tarjetas se insertan aquí -->
+        </div>
+    </div>
+
+    <script>
+        // Ciudades comunes a los grafos de vuelos y carreteras
+        const ciudades = [
+            'Jiloyork','Sonora','Guanajuato','Oaxaca','Sinaloa','Queretaro',
+            'Celaya','Zacatecas','Monterrey','Tamaulipas','CDMX','Aguascalientes',
+            'Morelos','Hidalgo','San Luis Potosi','Mexicali'
+        ];
+
+        window.onload = () => {
+            const origen = document.getElementById('origen');
+            const destino = document.getElementById('destino');
+            ciudades.forEach(c => {
+                origen.add(new Option(c, c));
+                destino.add(new Option(c, c));
+            });
+            origen.value = 'Jiloyork';
+            destino.value = 'Zacatecas';
+        };
+
+        async function calcular() {
+            const start = document.getElementById('origen').value;
+            const goal = document.getElementById('destino').value;
+            const contenedor = document.getElementById('resultados');
+
+            // Mostrar loading
+            contenedor.innerHTML = `
+                <div class="loading" style="grid-column:1/-1">
+                    <div class="spinner"></div> Calculando las tres estrategias...
+                </div>
+            `;
+
+            try {
+                const [resBFS, resDFS, resUCS] = await Promise.all([
+                    fetch('/api/bfs/', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({start, goal})
+                    }),
+                    fetch('/api/dfs/', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({start, goal})
+                    }),
+                    fetch('/api/ucs/', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({start, goal})
+                    })
+                ]);
+
+                const bfs = await resBFS.json();
+                const dfs = await resDFS.json();
+                const ucs = await resUCS.json();
+
+                // Construir tarjetas
+                let html = '';
+
+                html += generarTarjeta(
+                    '🌐', 'Busqueda en', 'Amplitud',
+                    bfs.path, bfs.nodos_visitados, bfs.profundidad, null
+                );
+
+                html += generarTarjeta(
+                    '🔄', 'Busqueda en', 'Profundidad',
+                    dfs.path, dfs.nodos_visitados, dfs.profundidad, null
+                );
+
+                html += generarTarjeta(
+                    '🚗', 'Busqueda de', 'Costo Uniforme',
+                    ucs.path, ucs.nodos_visitados, ucs.profundidad, ucs.costo_total
+                );
+
+                contenedor.innerHTML = html;
+
+            } catch (e) {
+                contenedor.innerHTML = `
+                    <div style="grid-column:1/-1;color:red;padding:1rem">
+                        ❌ Error de conexión: ${e.message}
+                    </div>
+                `;
+            }
+        }
+
+        function generarTarjeta(icono, nombre, descripcion, ruta, nodosVisitados, profundidad, costo) {
+            if (!ruta) {
+                return `
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="icon">${icono}</span>
+                            <span class="card-title">${nombre}</span>
+                        </div>
+                        <p style="color:red">⚠️ Sin solución disponible</p>
+                    </div>
+                `;
+            }
+
+            const rutaStr = ruta.join(' → ');
+            let statsHtml = `
+                <span class="badge">🧭 ${nodosVisitados} nodos</span>
+                <span class="badge">📏 Profundidad: ${profundidad}</span>
+            `;
+            if (costo !== null && costo !== undefined) {
+                statsHtml += `<span class="badge">💰 Costo: ${costo} km</span>`;
+            }
+
+            return `
+                <div class="card">
+                    <div class="card-header">
+                        <span class="icon">${icono}</span>
+                        <div>
+                            <div class="card-title">${nombre}</div>
+                            <div style="font-size:0.8rem;color:#64748b">${descripcion}</div>
+                        </div>
+                    </div>
+                    <div class="path-box">
+                        <strong>Ruta:</strong> ${rutaStr}
+                    </div>
+                    <div class="stats">
+                        ${statsHtml}
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
